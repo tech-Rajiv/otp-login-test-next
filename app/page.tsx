@@ -4,7 +4,7 @@ import OtpScreen from "./screens/OtpScreen";
 
 export default function Home() {
   return (
-    <main className="flex justify-center py-5">
+    <main className="">
       <OtpScreen />
     </main>
   );

@@ -2,8 +2,7 @@ import OtpComp from "../components/OtpComp";
 
 function OtpScreen() {
   return (
-    <div>
-      <h2 className="text-xl font-semibold mb-3">Login via otp</h2>
+    <div className="screen py-5">
       <OtpComp />
     </div>
   );

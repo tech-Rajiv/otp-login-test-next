@@ -12,10 +12,13 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^7.3.5",
+    "crypto": "^1.0.1",
+    "ioredis": "^5.8.2",
     "mui-one-time-password-input": "^5.0.0",
     "next": "16.0.5",
     "react": "19.2.0",
     "react-dom": "19.2.0",
+    "redis": "^5.10.0",
     "resend": "^6.5.2",
     "zod": "^4.1.13"
   },

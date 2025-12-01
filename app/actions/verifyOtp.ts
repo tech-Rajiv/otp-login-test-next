@@ -1,8 +1,13 @@
 "use server";
+import { red } from "@mui/material/colors";
+import Redis from "ioredis";
 import { cookies } from "next/headers";
 
-export const verifyOtp = async (enteredOtp: string) => {
-  const savedOtp = (await cookies()).get("pending-otp")?.value;
+const redis = new Redis(process.env.REDDIS_URL!);
+
+export const verifyOtp = async (email: string, enteredOtp: string) => {
+  const savedOtp = await redis.get(`otp:${email}`);
+  console.log("savedOtp : ", savedOtp);
   if (!savedOtp) {
     return { success: false, msg: "Otp expired request new one." };
   }

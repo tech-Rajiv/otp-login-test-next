@@ -3,7 +3,7 @@ import React, { useRef, useState } from "react";
 import { MuiOtpInput } from "mui-one-time-password-input";
 import z from "zod";
 import { setErrorMap } from "zod/v3";
-import { sendOtp } from "@/app/actions/sendOtp";
+import { magicLink, sendOtp } from "@/app/actions/sendOtp";
 import { verify } from "crypto";
 import { verifyOtp } from "@/app/actions/verifyOtp";
 
@@ -29,7 +29,7 @@ function AddEmail({ sendEmail }: any) {
   };
   const onCompleteFn = async (finalOtp: any) => {
     console.log("otp typed", finalOtp);
-    verifyOtp(finalOtp.toString()).then((res) => {
+    verifyOtp(email?.email, finalOtp.toString()).then((res) => {
       console.log("res from verify otp", res);
       if (res.success) {
         console.log("setting verification");
@@ -52,7 +52,7 @@ function AddEmail({ sendEmail }: any) {
   const emailSend = async () => {
     const verify = z.safeParse(emailSchema, email?.email);
     if (!verify.success) {
-      setError("invalid email");
+      setError("Invalid email");
       return;
     }
     setEmail((prev) => ({ ...prev, emailSent: true }));
@@ -93,13 +93,19 @@ function AddEmail({ sendEmail }: any) {
     clearInterval(countDownRef.current!);
     setTimer(30);
   };
+
+  const sendMagicLink = async () => {
+    console.log("send magic link");
+    const res = await magicLink(email?.email);
+    console.log("res: ", res);
+  };
   return (
-    <div>
+    <div className="">
       {!email?.emailSent ? (
-        <div className="emal flex flex-col gap-3">
+        <div className="emal flex flex-col gap-5">
           <input
             type="email"
-            className="p-2 rounded-md border"
+            className="p-2 rounded-md border w-full"
             placeholder="email"
             value={email?.email}
             onChange={(e) => {
@@ -107,17 +113,25 @@ function AddEmail({ sendEmail }: any) {
                 setError("");
             }}
           />
-          <button
-            onClick={emailSend}
-            className=" outline bg-black text-white p-2 rounded"
-          >
-            Send Otp
-          </button>
+          <div className="btns flex flex-col gap-2">
+            <button
+              onClick={emailSend}
+              className="cursor-pointer outline bg-black text-white p-2 rounded"
+            >
+              Send Otp
+            </button>
+            <button
+              onClick={sendMagicLink}
+              className="cursor-pointer outline bg-gray-100 text-black p-2 rounded"
+            >
+              Send MagicLink
+            </button>
+          </div>
         </div>
       ) : (
         <div className="wrap max-w-80 flex flex-col items-start gap-5">
           <button className="back" onClick={backBtn}>
-            Back
+            change email
           </button>
           <p className="h-20 p-2 w-full bg-gray-50 rounded-md flex justify-center items-center">
             check your email {email?.email}
@@ -140,17 +154,17 @@ function AddEmail({ sendEmail }: any) {
             )}
           </div>
           <p className="flex gap-2">
-            resend after {timer}
+            resend in {timer > 0 ? timer + "s" : ""}
             {showResend && (
               <button onClick={resendOtp} className="text-blue-500 ">
-                Resend
+                Resend OTP
               </button>
             )}
           </p>
         </div>
       )}
       {error && (
-        <p className="text-sm text-red-500  p-2 rounded bg-red-50 mt-2">
+        <p className="text-md text-red-500 text-center  p-2 rounded bg-red-50 mt-3">
           {error}
         </p>
       )}
